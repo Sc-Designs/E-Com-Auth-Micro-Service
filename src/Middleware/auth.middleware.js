@@ -1,8 +1,9 @@
-import logger from '../utils/logger.js';
-import redisClient from '../config/redis.js';
-import userFinder from '../utils/userFinder.js';
 import jwt from 'jsonwebtoken';
+
 import { env } from '../config/keys.js';
+import redisClient from '../config/redis.js';
+import logger from '../utils/logger.js';
+import userFinder from '../utils/userFinder.js';
 
 const authMiddleware = async (req, res, next) => {
   try {

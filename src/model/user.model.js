@@ -1,7 +1,8 @@
-import mongoose from 'mongoose';
 import * as argon2 from 'argon2';
-import { env } from '../config/keys.js';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+
+import { env } from '../config/keys.js';
 
 const addressSchema = new mongoose.Schema({
   street: String,

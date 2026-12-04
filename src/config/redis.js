@@ -1,6 +1,7 @@
 import Redis from 'ioredis';
-import { env } from './keys.js';
+
 import logger from '../utils/logger.js';
+import { env } from './keys.js';
 
 const redisClient = new Redis({
   host: env.REDIS_HOST,

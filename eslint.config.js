@@ -1,62 +1,84 @@
-// eslint.config.js
-/**
- * Production-grade ESLint config for Node.js backend using ES6
- */
-export default {
-  root: true, // Stop ESLint from looking for parent configs
-  parserOptions: {
-    ecmaVersion: 2025, // Latest ECMAScript
-    sourceType: 'module', // Enable ES6 imports/exports
-  },
-  env: {
-    node: true, // Node.js global variables
-    es2025: true,
-    jest: true, // If using Jest for tests
-  },
-  extends: [
-    'eslint:recommended', // Recommended core ESLint rules
-    'plugin:import/recommended', // Import/export handling
-    'plugin:prettier/recommended', // Prettier integration
-  ],
-  plugins: ['import', 'prettier'],
-  rules: {
-    // Best practices
-    'no-console': 'warn', // Warn about console logs
-    'no-debugger': 'error', // Disallow debugger
-    'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }], // Ignore unused vars starting with _
+import js from '@eslint/js';
+import globals from 'globals';
+import importPlugin from 'eslint-plugin-import-x';
+import prettierRecommended from 'eslint-plugin-prettier/recommended';
 
-    // ES6+ and import rules
-    'import/order': [
-      'warn',
-      {
-        groups: [['builtin', 'external'], 'internal', ['parent', 'sibling', 'index']],
-        'newlines-between': 'always',
-        alphabetize: { order: 'asc', caseInsensitive: true },
-      },
-    ],
-
-    // Prettier formatting
-    'prettier/prettier': [
-      'error',
-      {
-        singleQuote: true,
-        semi: true,
-        endOfLine: 'auto',
-      },
-    ],
+export default [
+  // Ignore generated and dependency files
+  {
+    ignores: ['node_modules/**', 'dist/**', 'build/**', 'coverage/**', '*.config.js'],
   },
-  settings: {
-    'import/resolver': {
-      node: {
-        extensions: ['.js', '.mjs', '.cjs'],
+
+  // ESLint recommended rules
+  js.configs.recommended,
+
+  // Import/export rules
+  importPlugin.flatConfigs.recommended,
+
+  // Prettier integration
+  prettierRecommended,
+
+  // Main Node.js configuration
+  {
+    files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
+
+    languageOptions: {
+      ecmaVersion: 2025,
+      sourceType: 'module',
+      globals: globals.node,
+    },
+
+    settings: {
+      'import-x/resolver': {
+        node: {
+          extensions: ['.js', '.mjs', '.cjs'],
+        },
+      },
+    },
+
+    rules: {
+      'no-console': 'warn',
+      'no-debugger': 'error',
+
+      'no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+        },
+      ],
+
+      'import-x/order': [
+        'warn',
+        {
+          groups: [['builtin', 'external'], 'internal', ['parent', 'sibling', 'index']],
+          'newlines-between': 'always',
+          alphabetize: {
+            order: 'asc',
+            caseInsensitive: true,
+          },
+        },
+      ],
+
+      'prettier/prettier': [
+        'error',
+        {
+          singleQuote: true,
+          semi: true,
+          endOfLine: 'auto',
+        },
+      ],
+    },
+  },
+
+  // Jest globals only inside test files
+  {
+    files: ['**/*.test.js', '**/__test__/**/*.js', '**/*.setup.js'],
+
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.jest,
       },
     },
   },
-  ignorePatterns: [
-    'node_modules/',
-    'dist/',
-    'build/',
-    'coverage/',
-    '*.config.js', // Optional: ignore config files
-  ],
-};
+];

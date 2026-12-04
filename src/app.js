@@ -1,13 +1,14 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import cors from 'cors';
+import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
 import { timingSafeEqual } from 'node:crypto';
-import userRouter from './routers/user.routes.js';
-import requestLogger from './Middleware/requestLogger.js';
-import logger from './utils/logger.js';
+
 import { env } from './config/keys.js';
+import requestLogger from './Middleware/requestLogger.js';
+import userRouter from './routers/user.routes.js';
+import logger from './utils/logger.js';
 
 const app = express();
 
@@ -230,7 +231,6 @@ app.use((req, res) => {
    12. CENTRALIZED ERROR HANDLER
 ========================================= */
 
-// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   logger.error('[SERVER ERROR]', {
     message: err.message,

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
-import { env } from './keys.js';
 import logger from '../utils/logger.js';
+import { env } from './keys.js';
 
 /* =========================================
    1. CONFIGURATION

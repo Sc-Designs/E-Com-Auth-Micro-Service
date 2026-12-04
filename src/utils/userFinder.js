@@ -2,7 +2,7 @@ import userModel from '../model/user.model.js';
 
 const findUserByField = async (fields, value, includePassword = false, leanTrue = false) => {
   const selectedFields = includePassword ? '+password' : '';
-  let query = {};
+  let query;
 
   if (typeof fields === 'string') {
     query = { [fields]: value };
