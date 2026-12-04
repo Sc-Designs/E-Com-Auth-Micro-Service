@@ -1,7 +1,16 @@
 import '../../jest.setup.js'; // MongoMemoryServer setup
 import request from 'supertest';
+
+jest.mock('../config/redis.js', () => ({
+  __esModule: true,
+  default: {
+    get: jest.fn().mockResolvedValue(null),
+  },
+}));
 import app from '../app.js';
 import userModel from '../model/user.model.js';
+
+const gatewaySecret = process.env.GATEWAY_SECRET;
 
 describe('Auth / Profile', () => {
   let token;
@@ -10,7 +19,7 @@ describe('Auth / Profile', () => {
     await userModel.deleteMany({});
 
     // Create user
-    const user = await userModel.create({
+    await userModel.create({
       username: 'testuser',
       email: 'test@example.com',
       fullname: { firstname: 'Test', lastname: 'User' },
@@ -19,7 +28,7 @@ describe('Auth / Profile', () => {
     });
 
     // ✅ Login to get token (make sure login returns it in res.body.token)
-    const res = await request(app).post('/auth/login').send({
+    const res = await request(app).post('/auth/login').set('x-gateway-secret', gatewaySecret).send({
       email: 'test@example.com',
       password: '123456',
     });
@@ -30,7 +39,10 @@ describe('Auth / Profile', () => {
 
   // ✅ 1. Successful profile fetch
   it('should return user profile when valid token provided', async () => {
-    const res = await request(app).get('/auth/profile').set('Authorization', `Bearer ${token}`);
+    const res = await request(app)
+      .get('/auth/profile')
+      .set('x-gateway-secret', gatewaySecret)
+      .set('Authorization', `Bearer ${token}`);
 
     expect([200, 201]).toContain(res.statusCode);
     expect(res.body).toHaveProperty('email', 'test@example.com');
@@ -39,7 +51,7 @@ describe('Auth / Profile', () => {
 
   // 🚫 2. Missing token
   it('should return 401 if no token provided', async () => {
-    const res = await request(app).get('/auth/profile');
+    const res = await request(app).get('/auth/profile').set('x-gateway-secret', gatewaySecret);
 
     expect(res.statusCode).toBe(401);
     expect(res.body).toHaveProperty('error');
@@ -50,6 +62,7 @@ describe('Auth / Profile', () => {
   it('should return 401 if token is invalid', async () => {
     const res = await request(app)
       .get('/auth/profile')
+      .set('x-gateway-secret', gatewaySecret)
       .set('Authorization', 'Bearer invalidtoken123');
 
     // Middleware should catch invalid token

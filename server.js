@@ -1,11 +1,10 @@
 import http from 'node:http';
 
 import app from './src/app.js';
-import connectWithRetry, { closeMongoConnection } from './src/config/mongoos.js';
-
-import logger from './src/utils/logger.js';
 import { env } from './src/config/keys.js';
+import connectWithRetry, { closeMongoConnection } from './src/config/mongoos.js';
 import redisClient from './src/config/redis.js';
+import logger from './src/utils/logger.js';
 
 const PORT = Number(env.PORT) || 5000;
 
@@ -64,7 +63,6 @@ async function startServer() {
 // CLOSE HTTP SERVER
 // ==========================================
 
-
 async function closeHttpServer() {
   if (!server.listening) {
     logger.info('[SHUTDOWN] HTTP server is not listening.');
@@ -117,12 +115,9 @@ async function closeHttpServer() {
   }
 }
 
-
 // ==========================================
 // CLOSE REDIS
 // ==========================================
-
-
 
 async function closeRedisConnection() {
   logger.info('[SHUTDOWN] Redis status before shutdown:', {

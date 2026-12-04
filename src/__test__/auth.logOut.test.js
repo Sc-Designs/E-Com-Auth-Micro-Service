@@ -1,7 +1,23 @@
 import '../../jest.setup.js'; // MongoMemoryServer setup
 import request from 'supertest';
+jest.mock('../config/redis.js', () => {
+  const store = new Map();
+
+  return {
+    __esModule: true,
+    default: {
+      get: jest.fn((key) => Promise.resolve(store.get(key) ?? null)),
+      set: jest.fn((key, value) => {
+        store.set(key, value);
+        return Promise.resolve('OK');
+      }),
+    },
+  };
+});
 import app from '../app.js';
 import userModel from '../model/user.model.js';
+
+const gatewaySecret = process.env.GATEWAY_SECRET;
 
 describe('Auth / Logout', () => {
   let token;
@@ -18,7 +34,7 @@ describe('Auth / Logout', () => {
       password: hashedPassword,
     });
 
-    const res = await request(app).post('/auth/login').send({
+    const res = await request(app).post('/auth/login').set('x-gateway-secret', gatewaySecret).send({
       email: 'test@example.com',
       password: '123456',
     });
@@ -31,6 +47,7 @@ describe('Auth / Logout', () => {
   it('should logout successfully and invalidate token', async () => {
     const res = await request(app)
       .post('/auth/logout')
+      .set('x-gateway-secret', gatewaySecret)
       .set('Authorization', `Bearer ${token}`)
       .send({
         // send a non-empty refreshToken to satisfy validation
@@ -40,7 +57,10 @@ describe('Auth / Logout', () => {
     expect([200, 204]).toContain(res.statusCode);
 
     // Optional recheck: try accessing profile again
-    const res2 = await request(app).get('/auth/profile').set('Authorization', `Bearer ${token}`);
+    const res2 = await request(app)
+      .get('/auth/profile')
+      .set('x-gateway-secret', gatewaySecret)
+      .set('Authorization', `Bearer ${token}`);
 
     expect([401, 403]).toContain(res2.statusCode);
   });
@@ -49,6 +69,7 @@ describe('Auth / Logout', () => {
   it('should return 401 when trying to logout without token', async () => {
     const res = await request(app)
       .post('/auth/logout')
+      .set('x-gateway-secret', gatewaySecret)
       // no Authorization header on purpose
       .send({
         // still provide refreshToken so we pass validation
