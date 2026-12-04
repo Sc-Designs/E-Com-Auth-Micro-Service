@@ -1,0 +1,52 @@
+# Authentication microservice CI/CD pipeline configuration for Github Actions
+name: Authentication Microservice CI/CD pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  verify:
+    name: Verify all the task and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Full Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install all dependencies
+        run: npm ci
+
+      - name: Run the test
+        run: npm run test
+        env: 
+          PORT: 3000
+          NODE_ENV: test
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          REDIS_HOST: ${{ secrets.REDIS_HOST }}
+          REDIS_PORT: ${{ secrets.REDIS_PORT }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
+          GATEWAY_KEYPER_LENGTH: ${{ secrets.GATEWAY_KEYPER_LENGTH }}
+          CORS_ORIGINS: ${{ secrets.CORS_ORIGINS }}
