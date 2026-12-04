@@ -171,7 +171,6 @@ async function closeRedisConnection() {
   }
 }
 
-
 // ==========================================
 // GRACEFUL SHUTDOWN
 // ==========================================
@@ -277,12 +276,11 @@ process.on('uncaughtException', (error) => {
     message: error.message,
     stack: error.stack,
   });
-
   shutdown('UNCAUGHT_EXCEPTION', 1);
 });
 
-// ==========================================
+// =========================================
 // START APPLICATION
-// ==========================================
+// =========================================
 
 startServer();
